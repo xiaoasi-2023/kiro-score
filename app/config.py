@@ -48,6 +48,7 @@ class Settings:
     upstream_customer_password: str
     upstream_preview_timeout_seconds: float
     upstream_claim_timeout_seconds: float
+    upstream_stock_auto_refresh_enabled: bool
     upstream_stock_cache_seconds: int
     queue_worker_enabled: bool
     queue_poll_interval_seconds: float
@@ -91,6 +92,7 @@ def get_settings() -> Settings:
         upstream_customer_password=os.getenv("UPSTREAM_CUSTOMER_PASSWORD", ""),
         upstream_preview_timeout_seconds=float(os.getenv("UPSTREAM_PREVIEW_TIMEOUT_SECONDS", "10")),
         upstream_claim_timeout_seconds=float(os.getenv("UPSTREAM_CLAIM_TIMEOUT_SECONDS", "60")),
+        upstream_stock_auto_refresh_enabled=_as_bool("UPSTREAM_STOCK_AUTO_REFRESH_ENABLED", False),
         upstream_stock_cache_seconds=_as_int("UPSTREAM_STOCK_CACHE_SECONDS", 30),
         queue_worker_enabled=_as_bool("QUEUE_WORKER_ENABLED", True),
         queue_poll_interval_seconds=float(os.getenv("QUEUE_POLL_INTERVAL_SECONDS", "1")),

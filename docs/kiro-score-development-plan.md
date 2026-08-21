@@ -32,7 +32,7 @@ Kiro Score 是一个面向普通用户和管理员的积分兑换系统。
 - 用户积分余额和冻结积分展示；
 - 管理员用户查询、启用、禁用；
 - 管理员手工充值、扣减和备注；
-- 上游库存定时查询和手工刷新；
+- 上游库存手工刷新和兑换前实时校验；
 - 用户提交兑换订单；
 - FIFO 持久化兑换队列；
 - 全局单请求兑换 Worker；
@@ -177,7 +177,7 @@ FastAPI lifespan 启动：
 
 - HTTP API；
 - 兑换队列 Worker；
-- 库存定时刷新任务；
+- 可选库存定时刷新任务（默认关闭）；
 - 优雅停止处理。
 
 即使未来出现多个容器实例，也必须依赖 PostgreSQL 全局锁和订单状态保证只有一个实例能够调用上游 `claim`。
@@ -957,7 +957,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:8790:8080"
+      - "0.0.0.0:8790:8080"
     security_opt:
       - no-new-privileges:true
     read_only: true
@@ -982,7 +982,7 @@ services:
         max-file: "3"
 ```
 
-宿主机 `8790` 仅监听 `127.0.0.1`，由宝塔或 Nginx 提供 HTTPS 反向代理。
+宿主机 `8790` 监听所有网卡，可通过 `http://服务器IP:8790/` 直接访问；生产环境仍建议由宝塔或 Nginx 提供 HTTPS 反向代理，并通过防火墙限制访问来源。
 
 ### 13.4 环境变量
 
@@ -1001,7 +1001,7 @@ SESSION_TTL_SECONDS=28800
 COOKIE_SECURE=true
 
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD_HASH=<管理员密码哈希>
+ADMIN_PASSWORD=<管理员明文密码>
 ADMIN_LOGIN_RATE_LIMIT_PER_MINUTE=10
 
 USER_REGISTRATION_ENABLED=true
@@ -1009,12 +1009,14 @@ USER_LOGIN_RATE_LIMIT_PER_MINUTE=20
 REDEMPTION_CREATE_RATE_LIMIT_PER_MINUTE=10
 REDEMPTION_MAX_QUANTITY_PER_ORDER=50
 USER_MAX_QUEUED_ORDERS=5
+INVENTORY_SNAPSHOT_STALE_SECONDS=0
 
 UPSTREAM_BASE_URL=https://kiro.ylfc123.com
 UPSTREAM_CUSTOMER_EMAIL=<上游服务账号>
 UPSTREAM_CUSTOMER_PASSWORD=<上游服务密码>
 UPSTREAM_PREVIEW_TIMEOUT_SECONDS=10
 UPSTREAM_CLAIM_TIMEOUT_SECONDS=60
+UPSTREAM_STOCK_AUTO_REFRESH_ENABLED=false
 UPSTREAM_STOCK_CACHE_SECONDS=30
 
 QUEUE_WORKER_ENABLED=true

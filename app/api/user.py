@@ -88,7 +88,10 @@ def create_redemption(
 
     if state.snapshot_at is None or state.snapshot_status != "available":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="INVENTORY_UNAVAILABLE")
-    if (utcnow() - _as_utc(state.snapshot_at)).total_seconds() > settings.inventory_snapshot_stale_seconds:
+    if (
+        settings.inventory_snapshot_stale_seconds > 0
+        and (utcnow() - _as_utc(state.snapshot_at)).total_seconds() > settings.inventory_snapshot_stale_seconds
+    ):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="INVENTORY_SNAPSHOT_STALE")
 
     active_orders = db.scalar(
@@ -171,7 +174,11 @@ def overview(
     available_inventory = max(0, supplier.max_quantity - supplier.reserved_quantity)
     stale = (
         supplier.snapshot_at is None
-        or (utcnow() - _as_utc(supplier.snapshot_at)).total_seconds() > settings.inventory_snapshot_stale_seconds
+        or (
+            settings.inventory_snapshot_stale_seconds > 0
+            and (utcnow() - _as_utc(supplier.snapshot_at)).total_seconds()
+            > settings.inventory_snapshot_stale_seconds
+        )
     )
     return {
         "code": "OK",

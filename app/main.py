@@ -144,7 +144,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await asyncio.to_thread(init_db)
         app.state.account_cipher = account_cipher
         app.state.supplier_client = supplier
-        if supplier is not None:
+        if supplier is not None and resolved.upstream_stock_auto_refresh_enabled:
             stock_task = asyncio.create_task(_stock_refresh_loop(supplier, resolved, stop_event))
         if worker is not None:
             worker_task = asyncio.create_task(worker.run_forever())
@@ -204,6 +204,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "service": resolved.app_name,
             "database": True,
             "queueWorkerEnabled": worker is not None,
+            "stockAutoRefreshEnabled": resolved.upstream_stock_auto_refresh_enabled,
             "queuePaused": bool(state.queue_paused) if state is not None else False,
             "upstreamConfigured": supplier is not None,
         }
